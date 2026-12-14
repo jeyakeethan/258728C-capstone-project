@@ -25,6 +25,14 @@ def parse_ts(series):
     return pd.to_datetime(series, errors="coerce", utc=True).dt.tz_localize(None)
 
 
+def parse_irradiance_ts(series):
+    return (
+        pd.to_datetime(series, errors="coerce", utc=True)
+        .dt.tz_convert("Australia/Melbourne")
+        .dt.tz_localize(None)
+    )
+
+
 def _interpolate_one_site(group: pd.DataFrame, columns, limit_steps: int) -> pd.DataFrame:
     out = group.sort_values("timestamp").copy()
     for col in columns:
@@ -84,7 +92,7 @@ def prepare(raw_dir: Path, out_path: Path, site_key=None, max_interp_minutes=60)
     if irradiance_path.exists():
         irr = pd.read_csv(irradiance_path)
         if {"Timestamp_UTC", "Campus"}.issubset(irr.columns):
-            irr["timestamp"] = parse_ts(irr["Timestamp_UTC"])
+            irr["timestamp"] = parse_irradiance_ts(irr["Timestamp_UTC"])
             irr["Campus"] = irr["Campus"].astype(str)
             irr_features = [c for c in IRRADIANCE_FEATURES if c in irr.columns]
             for c in irr_features:
