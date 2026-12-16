@@ -8,3 +8,4 @@ data/processed/*.csv
 models/*
 !models/.gitkeep
 
+.vscode

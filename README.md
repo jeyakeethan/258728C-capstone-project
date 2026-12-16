@@ -18,7 +18,7 @@ Weather + time + installed solar capacity
                          ↓
               Battery reserve state
                          ↓
-          Fuel-backed energy requirement
+          Fuel required
                          ↓
       Today: warning by shortage start time
       Future: whole-day fuel readiness forecast
@@ -46,7 +46,7 @@ The main panel shows the auto-resolved location, weather, **Solar Power**, **Sit
 
 For **today**, the simulation starts from the entered current battery reserve and runs from the current time to the end of the day. Consecutive hours where solar plus available battery cannot meet demand are grouped into shortage periods. A warning such as `47 MWh fuel-backed energy required by 13:00` means that 47 MWh of generator-backed electrical energy should be available before the shortage begins at 13:00 and covers that continuous shortage period until forecast supply can meet demand again. Separate shortage periods are not shown cumulatively.
 
-For the **next seven forecast days**, battery state is continuous across midnight. Tomorrow starts with today’s forecast ending reserve, and every later day starts with the preceding day’s ending reserve. The system simulates every hour. Solar surplus can charge the battery up to its usable capacity; demand consumes solar and then available battery; only remaining unmet demand becomes fuel-backed energy. The dashboard presents one wide row per day with expected solar energy, expected demand, fuel-backed energy required, and readiness status.
+For the **next seven forecast days**, battery state is continuous across midnight. Tomorrow starts with today’s forecast ending reserve, and every later day starts with the preceding day’s ending reserve. The system simulates every hour. Solar surplus can charge the battery up to its usable capacity; demand consumes solar and then available battery; only remaining unmet demand becomes fuel-backed energy. The dashboard presents one wide row per day with expected solar, expected demand, fuel-backed energy required, and readiness status.
 
 Hourly calculations are hidden in collapsible sections. The operator-facing table shows `Time`, `Solar Power (MW)`, `Solar Energy (MWh)`, `Grid Demand (MWh)`, `Battery reserve (MWh)`, and `Fuel required (MWh)`.
 

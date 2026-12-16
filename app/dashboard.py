@@ -23,7 +23,7 @@ st.markdown(
       .block-container {padding-top: 1.0rem; padding-bottom: 3rem; max-width: 1500px;}
       div[data-testid="stMetricValue"] {font-size:1.55rem;}
       div[data-testid="stMetricLabel"] {font-size:.86rem;}
-      .weather-card {border:1px solid rgba(120,120,120,.22); border-radius:18px; padding:18px 22px; margin:4px 0 18px 0; background:rgba(250,250,250,.55);}
+      .weather-card {border:1px solid rgba(120,120,120,.22); border-radius:18px; padding:18px 22px; margin:28px 0 18px 0; background:rgba(250,250,250,.55);}
       .location {font-size:1.12rem; font-weight:400;}
       .weather-source {font-size:1.02rem; font-weight:400; margin-bottom:6px;}
       .local-time {font-size:.82rem; opacity:.68;}
@@ -169,22 +169,24 @@ def render_synchronized_dashboard():
     st.markdown(
         f"""
         <div class="weather-card">
-          <div class="weather-source">Weather Data from Open-Meteo</div>
-          <div class="location">📍 {html.escape(location_name)}</div>
-          <div class="local-time">{local_time_text} {html.escape(str(timezone_abbr))}</div>
-          <div class="weather-main"><div class="weather-icon">{weather_icon}</div><div class="temp">{current_temp:.0f}°C</div><div><div class="condition">{html.escape(condition)}</div></div></div>
-          <div class="weather-details">
-            <div class="detail"><div class="detail-label">GHI</div><div class="detail-value">{current_ghi:.0f} W/m²</div></div>
-            <div class="detail"><div class="detail-label">Cloud cover</div><div class="detail-value">{current_cloud:.0f}%</div></div>
-            <div class="detail"><div class="detail-label">Humidity</div><div class="detail-value">{current_humidity:.0f}%</div></div>
-            <div class="detail"><div class="detail-label">Temperature</div><div class="detail-value">{current_temp:.0f} °C</div></div>
-            <div class="detail"><div class="detail-label">Installed solar</div><div class="detail-value">{site_capacity_mw:.2f} MW</div></div>
-          </div>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div class="weather-main"><div class="weather-icon">{weather_icon}</div><div class="temp">{current_temp:.0f}°C</div><div><div class="condition">{html.escape(condition)}</div></div></div>
+                <div>
+                    <div class="location">{html.escape(location_name)}</div>
+                    <div class="local-time">{local_time_text} {html.escape(str(timezone_abbr))}</div>
+                </div>
+            </div>
+            <div class="weather-details">
+                <div class="detail"><div class="detail-label">GHI</div><div class="detail-value">{current_ghi:.0f} W/m²</div></div>
+                <div class="detail"><div class="detail-label">Cloud cover</div><div class="detail-value">{current_cloud:.0f}%</div></div>
+                <div class="detail"><div class="detail-label">Humidity</div><div class="detail-value">{current_humidity:.0f}%</div></div>
+                <div class="detail"><div class="detail-label">Temperature</div><div class="detail-value">{current_temp:.0f} °C</div></div>
+                <div class="detail"><div class="detail-label">Installed solar</div><div class="detail-value">{site_capacity_mw:.2f} MW</div></div>
+            </div>
         </div>
         """, unsafe_allow_html=True,
     )
 
-    st.title("Solar & Fuel Readiness")
     expected_now = float(current["expected_power_mw"])
     expected_pct = 100.0 * expected_now / float(site_capacity_mw) if site_capacity_mw > 0 else 0.0
     live_solar_mw = varied_prediction(expected_now, local_now, variation_fraction=0.05)
@@ -196,14 +198,17 @@ def render_synchronized_dashboard():
         phase_offset=np.pi / 2,
     )
 
-    st.markdown("### Live — present status")
-    st.caption(f"Synchronized at {local_now.strftime('%H:%M:%S')} · refresh rate: 5 seconds")
-    cols = st.columns(4)
+    cols = st.columns([1, 1, 1, 2])
     with cols[0]:
-        st.metric("Solar Power", f"{live_solar_mw:.3f} MW")
+        st.markdown(
+            f"<span style=\"color: #ff4b4b; font-weight: 600; font-size: 2.5rem;\">Live</span>",
+            unsafe_allow_html=True
+        )
     with cols[1]:
-        st.metric("Site Demand", f"{live_demand_mw:.3f} MW")
+        st.metric("Solar Power", f"{live_solar_mw:.3f} MW")
     with cols[2]:
+        st.metric("Site Demand", f"{live_demand_mw:.3f} MW")
+    with cols[3]:
         st.metric("Battery Reserve", f"{estimated_battery_mwh:.3f} / {battery_capacity_mwh:.3f} MWh")
 
     today = local_now.date()
@@ -217,12 +222,18 @@ def render_synchronized_dashboard():
     )
     today_periods = shortage_periods(today_sim)
     today_summary = summarize_energy(today_sim)
+    today_end_battery_mwh = (
+        float(today_sim["battery_end_mwh"].iloc[-1])
+        if not today_sim.empty else float(estimated_battery_mwh)
+    )
 
-    st.markdown("### Today — fuel readiness")
-    summary_cols = st.columns(3)
-    summary_cols[0].metric("Expected Solar Energy", f"{today_summary['solar_energy_mwh']:.3f} MWh")
-    summary_cols[1].metric("Expected Demand", f"{today_summary['demand_energy_mwh']:.3f} MWh")
-    summary_cols[2].metric("Fuel-backed Required", f"{today_summary['fuel_required_mwh']:.3f} MWh")
+    st.markdown("### Today")
+    summary_cols = st.columns(5)
+    summary_cols[0].metric("Expected solar", f"{today_summary['solar_energy_mwh']:.3f} MWh")
+    summary_cols[1].metric("Expected demand", f"{today_summary['demand_energy_mwh']:.3f} MWh")
+    summary_cols[2].metric("Start battery", f"{estimated_battery_mwh:.3f} MWh")
+    summary_cols[3].metric("End battery", f"{today_end_battery_mwh:.3f} MWh")
+    summary_cols[4].metric("Fuel required", f"{today_summary['fuel_required_mwh']:.3f} MWh")
 
     if today_periods:
         for period in today_periods:
@@ -232,7 +243,7 @@ def render_synchronized_dashboard():
                 unsafe_allow_html=True,
             )
     else:
-        st.markdown('<div class="ok-box">✓ <b>No fuel-backed energy forecast for the remaining hours today.</b></div>', unsafe_allow_html=True)
+        st.markdown('<div class="ok-box">✓ <b>No fuel required today</b></div>', unsafe_allow_html=True)
 
     with st.expander("View today's hourly calculation"):
         if today_sim.empty:
@@ -299,20 +310,20 @@ def render_synchronized_dashboard():
             **summary,
         })
 
-    st.markdown("### 7-day fuel readiness forecast")
+    st.markdown("### 7 days forecast")
 
     if rows:
         for r in rows:
             fuel = r["fuel_required_mwh"]
-            readiness = f"⚠ PREPARE {fuel:.3f} MWh" if fuel > 0.5 else "✓ No fuel-backed energy forecast"
+            readiness = f"⚠ PREPARE {fuel:.3f} MWh" if fuel > 0.5 else "✓ No fuel required"
 
-            st.markdown(f"#### {r['label']} · {r['date']} — {readiness}")
+            st.markdown(f"##### {r['label']} · {r['date']}&emsp;{readiness}")
             daily_cols = st.columns(5)
-            daily_cols[0].metric("Expected solar energy", f"{r['solar_energy_mwh']:.3f} MWh")
+            daily_cols[0].metric("Expected solar", f"{r['solar_energy_mwh']:.3f} MWh")
             daily_cols[1].metric("Expected demand", f"{r['demand_energy_mwh']:.3f} MWh")
             daily_cols[2].metric("Start battery", f"{r['start_battery_mwh']:.3f} MWh")
             daily_cols[3].metric("End battery", f"{r['end_battery_mwh']:.3f} MWh")
-            daily_cols[4].metric("Fuel-backed energy", f"{fuel:.3f} MWh")
+            daily_cols[4].metric("Fuel required", f"{fuel:.3f} MWh")
 
             with st.expander("View hourly calculation"):
                 hourly = r["hourly"].copy()
@@ -344,12 +355,6 @@ def render_synchronized_dashboard():
                         hide_index=True,
                         alt=f"{r['label']} hourly solar, demand, battery, and fuel calculation",
                     )
-                    st.caption(
-                        "Grid Demand is forecast demand before solar and battery offsets. "
-                        "Battery reserve is the energy available at the beginning of each "
-                        "forecast interval. End-state is calculated internally."
-                    )
-            st.divider()
     else:
         st.info("The weather provider did not return enough future calendar days.")
 
