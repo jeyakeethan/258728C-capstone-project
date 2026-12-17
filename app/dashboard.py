@@ -231,7 +231,7 @@ def render_synchronized_dashboard():
     summary_cols = st.columns(5)
     summary_cols[0].metric("Expected solar", f"{today_summary['solar_energy_mwh']:.3f} MWh")
     summary_cols[1].metric("Expected demand", f"{today_summary['demand_energy_mwh']:.3f} MWh")
-    summary_cols[2].metric("Start battery", f"{estimated_battery_mwh:.3f} MWh")
+    summary_cols[2].metric("Start battery", f"{battery_capacity_mwh:.3f} MWh")
     summary_cols[3].metric("End battery", f"{today_end_battery_mwh:.3f} MWh")
     summary_cols[4].metric("Fuel required", f"{today_summary['fuel_required_mwh']:.3f} MWh")
 

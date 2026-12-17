@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This project is an energy-risk planning application. It predicts solar generation from weather data, estimates site demand, and simulates the hourly balance between solar, demand, battery reserve, and generator-backed energy.
+This project is an energy risk planning application. It predicts solar generation from weather data, estimates site demand, and simulates the hourly balance between solar, demand, battery reserve, and generator backed energy.
 
 The system combines two related forecasts:
 
@@ -15,7 +15,7 @@ The purpose is to identify forecast shortage periods early enough for an operato
 
 Site demand is not normally available as a simple lookup table for every future timestamp. A previous day can be useful, but the same clock time may have a different demand because it falls on a weekend, holiday, season, or a different point in the annual cycle. A forecasting model provides a repeatable way to estimate demand for a new timestamp using patterns learned from historical observations.
 
-Measured site-demand data is not available in the current implementation. The demand model therefore uses reproducible synthetic hourly data for workflow development and demonstration. Its results are not evidence of real-site demand accuracy.
+Measured site demand data is not available in the current implementation. The demand model therefore uses reproducible synthetic hourly data for workflow development and demonstration. Its results are not evidence of real site demand accuracy.
 
 For deployment, the synthetic demand series should be replaced or supplemented with measured interval load data. The model interface can remain the same: timestamp features are supplied and the model returns estimated load.
 
@@ -50,7 +50,7 @@ Future demand training should use measured lagged load features, such as the pre
 
 The current workflow uses chronological training, validation, and test partitions. A deployment process should retrain periodically as measured demand data accumulates and should retain a fixed recent holdout period for fair evaluation.
 
-The current HistGradientBoostingRegressor is batch-trained. It is not updated incrementally after each new observation.
+The current HistGradientBoostingRegressor is batch trained. It is not updated incrementally after each new observation.
 
 ## Local circuit versus public grid operation
 
@@ -133,10 +133,10 @@ Useful adaptation methods include local bias correction, retraining with a mixtu
 
 ## Operational alert
 
-The alert identifies when forecast solar and battery energy may not meet demand and reports the generator-backed energy required for the shortage period. It supports operator preparation and does not control physical equipment.
+The alert identifies when forecast solar and battery energy may not meet demand and reports the generator backed energy required for the shortage period. It supports operator preparation and does not control physical equipment.
 
 ## Scope conclusion
 
 The current implementation demonstrates the software pipeline and planning workflow. Operational accuracy requires measured local solar and demand data, local validation, appropriate calendar information, continued error monitoring, and explicit treatment of uncertainty.
 
-Synthetic demand results demonstrate the pipeline only; they do not establish real-site demand accuracy.
+Synthetic demand results demonstrate the pipeline only; they do not establish real site demand accuracy.

@@ -17,17 +17,6 @@ class ModelResult:
     r2: float
 
 
-def chronological_split(df, train_ratio=0.70, validation_ratio=0.15):
-    n = len(df)
-    train_end = int(n * train_ratio)
-    val_end = int(n * (train_ratio + validation_ratio))
-    return (
-        df.iloc[:train_end].copy(),
-        df.iloc[train_end:val_end].copy(),
-        df.iloc[val_end:].copy(),
-    )
-
-
 def make_model(name, hgb_params=None):
     name = name.lower()
     if name in {"hgb", "hist_gradient_boosting"}:
@@ -66,14 +55,6 @@ def metrics_from_predictions(y_true, pred, model_name):
 def evaluate(model, X, y, model_name):
     pred = model.predict(X)
     return metrics_from_predictions(y, pred, model_name)
-
-
-def evaluate_persistence(frame, lag_column="solar_power_lag_24", model_name="persistence_24h"):
-    """Seasonal persistence: predict this timestamp using solar from 24 h earlier."""
-    if lag_column not in frame.columns:
-        raise ValueError(f"Persistence column {lag_column!r} is missing")
-    valid = frame[["solar_power", lag_column]].dropna()
-    return metrics_from_predictions(valid["solar_power"], valid[lag_column], model_name)
 
 
 def save_bundle(model, feature_columns, path, metadata=None):

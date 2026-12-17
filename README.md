@@ -1,6 +1,6 @@
-# Weather-Aware Solar & Fuel Readiness Planner
+# Weather Aware Solar & Fuel Readiness Planner
 
-An end-to-end energy-risk planning application that combines a **weather-based solar prediction**, a **synthetic-demand estimation component**, and an **hourly battery energy simulation** to identify when generator-backed electrical energy may be required.
+An end to end energy risk planning application that combines a **weather based solar prediction**, a **synthetic demand estimation component**, and an **hourly battery energy simulation** to identify when generator backed electrical energy may be required.
 
 ## Final operational logic
 
@@ -21,10 +21,10 @@ Weather + time + installed solar capacity
           Fuel required
                          ↓
       Today: warning by shortage start time
-      Future: whole-day fuel readiness forecast
+        Future: whole day fuel readiness forecast
 ```
 
-The system reports **fuel-backed electrical energy (MWh)**, not litres of fuel. Fuel-volume conversion requires generator-specific consumption/efficiency data and is outside the current scope.
+The system reports **fuel backed electrical energy (MWh)**, not litres of fuel. Fuel volume conversion requires generator specific consumption/efficiency data and is outside the current scope.
 
 
 ## Deployment units and defaults
@@ -42,13 +42,13 @@ The historical UNISOLAR preparation files retain the source dataset's original f
 
 ## Dashboard
 
-The main panel shows the auto-resolved location, weather, **Solar Power**, **Site Demand**, and **Battery Reserve**. Solar Power and Site Demand are smooth five-second display values derived from the current model predictions.
+The main panel shows the auto resolved location, weather, **Solar Power**, **Site Demand**, and **Battery Reserve**. Solar Power and Site Demand are smooth five second display values derived from the current model predictions.
 
-For **today**, the simulation starts from the entered current battery reserve and runs from the current time to the end of the day. Consecutive hours where solar plus available battery cannot meet demand are grouped into shortage periods. A warning such as `47 MWh fuel-backed energy required by 13:00` means that 47 MWh of generator-backed electrical energy should be available before the shortage begins at 13:00 and covers that continuous shortage period until forecast supply can meet demand again. Separate shortage periods are not shown cumulatively.
+For **today**, the simulation starts from the entered current battery reserve and runs from the current time to the end of the day. Consecutive hours where solar plus available battery cannot meet demand are grouped into shortage periods. A warning such as `47 MWh fuel backed energy required by 13:00` means that 47 MWh of generator backed electrical energy should be available before the shortage begins at 13:00 and covers that continuous shortage period until forecast supply can meet demand again. Separate shortage periods are not shown cumulatively.
 
-For the **next seven forecast days**, battery state is continuous across midnight. Tomorrow starts with today’s forecast ending reserve, and every later day starts with the preceding day’s ending reserve. The system simulates every hour. Solar surplus can charge the battery up to its usable capacity; demand consumes solar and then available battery; only remaining unmet demand becomes fuel-backed energy. The dashboard presents one wide row per day with expected solar, expected demand, fuel-backed energy required, and readiness status.
+For the **next seven forecast days**, battery state is continuous across midnight. Tomorrow starts with today’s forecast ending reserve, and every later day starts with the preceding day’s ending reserve. The system simulates every hour. Solar surplus can charge the battery up to its usable capacity; demand consumes solar and then available battery; only remaining unmet demand becomes fuel backed energy. The dashboard presents one wide row per day with expected solar, expected demand, fuel backed energy required, and readiness status.
 
-Hourly calculations are hidden in collapsible sections. The operator-facing table shows `Time`, `Solar Power (MW)`, `Solar Energy (MWh)`, `Grid Demand (MWh)`, `Battery reserve (MWh)`, and `Fuel required (MWh)`.
+Hourly calculations are hidden in collapsible sections. The operator facing table shows `Time`, `Solar Power (MW)`, `Solar Energy (MWh)`, `Grid Demand (MWh)`, `Battery reserve (MWh)`, and `Fuel required (MWh)`.
 
 ## Battery simulation
 
@@ -65,7 +65,7 @@ battery_next = min(battery_capacity, battery + net_energy)
 fuel_required = 0
 ```
 
-If net energy is negative, the deficit uses available battery first. Any remaining deficit is generator-backed energy:
+If net energy is negative, the deficit uses available battery first. Any remaining deficit is generator backed energy:
 
 ```text
 deficit = demand_energy - solar_energy
@@ -74,7 +74,7 @@ fuel_required = deficit - from_battery
 battery_next = battery - from_battery
 ```
 
-This must be chronological. Daily `solar - demand` arithmetic is not sufficient because an empty battery can cause an early-morning shortage even if strong solar later makes total daily solar exceed total daily demand.
+This must be chronological. Daily `solar - demand` arithmetic is not sufficient because an empty battery can cause an early morning shortage even if strong solar later makes total daily solar exceed total daily demand.
 
 ## Solar model
 
@@ -85,18 +85,18 @@ python workflows/prepare_unisolar.py
 python workflows/train_unisolar_weather_model.py
 ```
 
-The generalized target is capacity-normalized solar output:
+The generalized target is capacity normalized solar output:
 
 ```text
 normalized_solar = solar_power / site_capacity_kwp
 expected_power_mw = predicted_normalized_solar × configured_site_capacity_mw
 ```
 
-Deployment weather uses Open-Meteo mappings: `shortwave_radiation → Ghi`, `cloud_cover → CloudOpacity` proxy, `temperature_2m → AirTemperature`, and `relative_humidity_2m → RelativeHumidity`.
+Deployment weather uses Open Meteo mappings: `shortwave_radiation → Ghi`, `cloud_cover → CloudOpacity` proxy, `temperature_2m → AirTemperature`, and `relative_humidity_2m → RelativeHumidity`.
 
 ### Solar model features
 
-`prepare_unisolar.py` writes `data/processed/unisolar.csv`. Weather and irradiance gaps are filled with short within-site linear interpolation (default at most 60 minutes). Remaining NaNs are left in place. The processed table currently has:
+`prepare_unisolar.py` writes `data/processed/unisolar.csv`. Weather and irradiance gaps are filled with short within site linear interpolation (default at most 60 minutes). Remaining NaNs are left in place. The processed table currently has:
 
 ```text
 timestamp, solar_power, dataset, site_id, campus_id, campus_name,
@@ -123,7 +123,7 @@ The UNISOLAR training script performs a small, reproducible HistGradientBoosting
 
 ## Demand model
 
-The project contains a reproducible **synthetic historical site-demand dataset** with time-of-day, weekday/weekend, holiday, seasonal and small random effects. Generate and train it with:
+The project contains a reproducible **synthetic historical site demand dataset** with time of day, weekday/weekend, holiday, seasonal and small random effects. Generate and train it with:
 
 ```bash
 python workflows/generate_synthetic_demand.py
@@ -132,7 +132,7 @@ python workflows/train_demand_model.py
 
 The demand workflow deploys a `HistGradientBoostingRegressor` model. It also writes `models/demand_end_fit.png` and `models/demand_end_fit.csv`, showing actual versus predicted demand for the final seven days of the chronological test partition.
 
-Synthetic demand performance demonstrates the planning workflow; it is **not evidence of real-site demand accuracy**.
+Synthetic demand performance demonstrates the planning workflow; it is **not evidence of real site demand accuracy**.
 
 ## Run
 
@@ -141,11 +141,11 @@ pip install -r requirements.txt
 streamlit run app/dashboard.py
 ```
 
-If packaged joblib files were created under an incompatible scikit-learn version, retrain the models in the active environment instead of relying on the packaged binaries.
+If packaged joblib files were created under an incompatible scikit learn version, retrain the models in the active environment instead of relying on the packaged binaries.
 
 ## Important assumptions and limitations
 
-- Installed solar peak capacity may exceed site peak demand, but weather and time-of-day can still reduce available solar below demand.
+- Installed solar peak capacity may exceed site peak demand, but weather and time of day can still reduce available solar below demand.
 - Future weather is forecast rather than observed, so weather forecast error propagates into solar estimates.
 - UNISOLAR is an Australian dataset (four seasons, 6–8 PM sunset) and cannot be applied directly to Sri Lanka; it serves as an initial conceptual baseline that can be adapted by retraining with locally collected site data.
 - API cloud cover is a proxy for the UNISOLAR cloud variable.
@@ -155,9 +155,9 @@ If packaged joblib files were created under an incompatible scikit-learn version
 
 ## Dashboard synchronization
 
-The Streamlit dashboard uses a **5-second heartbeat**. **Solar Power** uses the weather-based ML forecast from the UNISOLAR model, and **Site Demand is produced by the trained demand model for the exact current timestamp**, including minute/second information, rather than replaying a row from the historical demand dataset. Present Battery Reserve is an estimated value because no physical battery telemetry is available. Demand remains synthetic-origin until measured site demand is available.
+The Streamlit dashboard uses a **5 second heartbeat**. **Solar Power** uses the weather based ML forecast from the UNISOLAR model, and **Site Demand is produced by the trained demand model for the exact current timestamp**, including minute/second information, rather than replaying a row from the historical demand dataset. Present Battery Reserve is an estimated value because no physical battery telemetry is available. Demand remains synthetic origin until measured site demand is available.
 
-All downstream today/fuel-readiness calculations are re-evaluated on each heartbeat. External weather responses and trained model objects are cached independently to avoid unnecessary API/model reloads. Future-day energy balance is still calculated hourly internally and shown only as daily readiness outcomes.
+All downstream today and fuel readiness calculations are re evaluated on each heartbeat. External weather responses and trained model objects are cached independently to avoid unnecessary API/model reloads. Future day energy balance is still calculated hourly internally and shown only as daily readiness outcomes.
 
 ## How to get it work
 ### Activate venv environment
@@ -173,7 +173,6 @@ pip install -r requirements.txt
 ### Prepare Datasets
 ```bash
 python .\app\workflows\generate_synthetic_demand.py
-python .\app\workflows\generate_demo_data.py
 python .\app\workflows\prepare_unisolar.py
 ```
 
