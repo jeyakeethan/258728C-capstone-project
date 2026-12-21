@@ -19,9 +19,9 @@ import pandas as pd
 from sklearn.feature_selection import mutual_info_regression
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "app" / "utils"))
+sys.path.insert(0, str(ROOT))
 
-from data import load_canonical_csv
+from app.utils.data import load_canonical_csv
 
 SELECTED_FEATURES = [
     "Ghi",

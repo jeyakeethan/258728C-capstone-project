@@ -3,9 +3,9 @@ import argparse
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "app" / "utils"))
+sys.path.insert(0, str(ROOT))
 
-from demand import generate_synthetic_demand
+from app.utils.demand import generate_synthetic_demand
 
 parser = argparse.ArgumentParser(description="Generate a transparent synthetic historical site-demand training dataset.")
 parser.add_argument("--start", default="2024-01-01 00:00")

@@ -81,8 +81,8 @@ This must be chronological. Daily `solar - demand` arithmetic is not sufficient 
 Place UNISOLAR files in `data/raw/unisolar/`, then run:
 
 ```bash
-python workflows/prepare_unisolar.py
-python workflows/train_unisolar_weather_model.py
+python app/workflows/prepare_unisolar.py
+python app/workflows/train_unisolar_weather_model.py
 ```
 
 The generalized target is capacity normalized solar output:
@@ -126,8 +126,8 @@ The UNISOLAR training script performs a small, reproducible HistGradientBoosting
 The project contains a reproducible **synthetic historical site demand dataset** with time of day, weekday/weekend, holiday, seasonal and small random effects. Generate and train it with:
 
 ```bash
-python workflows/generate_synthetic_demand.py
-python workflows/train_demand_model.py
+python app/workflows/generate_synthetic_demand.py
+python app/workflows/train_demand_model.py
 ```
 
 The demand workflow deploys a `HistGradientBoostingRegressor` model. It also writes `models/demand_end_fit.png` and `models/demand_end_fit.csv`, showing actual versus predicted demand for the final seven days of the chronological test partition.

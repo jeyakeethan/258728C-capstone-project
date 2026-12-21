@@ -8,14 +8,14 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "app" / "utils"))
+sys.path.insert(0, str(ROOT))
 
-from demand import (
+from app.utils.demand import (
     DEMAND_FEATURES,
     chronological_demand_split,
     train_demand_forecaster,
 )
-from models import load_bundle, metrics_from_predictions
+from app.utils.models import load_bundle, metrics_from_predictions
 
 parser = argparse.ArgumentParser(description="Train the demand model from the synthetic historical site-demand dataset.")
 parser.add_argument("--data", default=str(ROOT / "data/processed/synthetic_site_demand.csv"))

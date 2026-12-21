@@ -7,7 +7,7 @@ import json
 import numpy as np
 import pandas as pd
 
-from models import evaluate, make_model, save_bundle
+from .models import evaluate, make_model, save_bundle
 
 
 GENERIC_HOLIDAYS = {(1, 1), (5, 1), (12, 25), (12, 26)}

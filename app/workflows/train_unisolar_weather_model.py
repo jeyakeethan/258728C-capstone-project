@@ -9,11 +9,11 @@ import pandas as pd
 import matplotlib.pyplot as plt
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "app" / "utils"))
+sys.path.insert(0, str(ROOT))
 
-from data import load_canonical_csv
-from features import add_time_features, weather_only_feature_columns
-from models import evaluate, make_model, metrics_from_predictions, save_bundle
+from app.utils.data import load_canonical_csv
+from app.utils.features import add_time_features, weather_only_feature_columns
+from app.utils.models import evaluate, make_model, metrics_from_predictions, save_bundle
 
 
 def day_grouped_split(frame: pd.DataFrame, train_ratio=0.70, val_ratio=0.15):

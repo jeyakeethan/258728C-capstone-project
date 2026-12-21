@@ -3,18 +3,18 @@ import html
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "app" / "utils"))
+sys.path.insert(0, str(ROOT))
 
 import numpy as np
 import pandas as pd
 import streamlit as st
 
-from utils.demand import future_demand_features
-from utils.features import add_time_features
-from utils.models import load_bundle
-from utils.live_simulation import estimate_present_battery, varied_prediction
-from utils.planning import simulate_battery_and_fuel, shortage_periods, summarize_energy
-from utils.weather_api import describe_weather_code, fetch_open_meteo_hourly, reverse_geocode
+from app.utils.demand import future_demand_features
+from app.utils.features import add_time_features
+from app.utils.models import load_bundle
+from app.utils.live_simulation import estimate_present_battery, varied_prediction
+from app.utils.planning import simulate_battery_and_fuel, shortage_periods, summarize_energy
+from app.utils.weather_api import describe_weather_code, fetch_open_meteo_hourly, reverse_geocode
 
 st.set_page_config(page_title="Solar & Fuel Readiness Planner", page_icon="☀️", layout="wide")
 st.markdown(
@@ -360,24 +360,16 @@ def render_synchronized_dashboard():
 
     with st.expander("UNISOLAR Model Fit", expanded=False):
         end_fit_plot = ROOT / "models" / "unisolar_end_fit.png"
-        end_fit_csv = ROOT / "models" / "unisolar_end_fit.csv"
 
         if end_fit_plot.exists():
-            st.image(str(end_fit_plot), caption="Actual vs predicted generation proportion — final 7 days of UNISOLAR test data", width="stretch")
+            st.image(
+                str(end_fit_plot),
+                caption="Actual vs predicted generation proportion — final 7 days of UNISOLAR test data",
+                width="stretch",
+                alt="Actual and predicted UNISOLAR generation proportion over the final seven test days",
+            )
 
-        if end_fit_csv.exists():
-            end_fit = pd.read_csv(end_fit_csv)
-            if {"timestamp", "actual_generation_proportion", "predicted_generation_proportion"}.issubset(end_fit.columns):
-                end_fit["timestamp"] = pd.to_datetime(end_fit["timestamp"])
-                fit_chart = (
-                    end_fit.groupby("timestamp", as_index=False)[
-                        ["actual_generation_proportion", "predicted_generation_proportion"]
-                    ].mean().set_index("timestamp")
-                )
-                fit_chart.columns = ["Actual generation proportion", "Predicted generation proportion"]
-                st.line_chart(fit_chart, width="stretch")
-
-        if not end_fit_plot.exists() and not end_fit_csv.exists():
+        if not end_fit_plot.exists():
             st.info("End-of-dataset fit evidence is not available yet. Run python workflows/train_unisolar_weather_model.py to generate it.")
 
 
