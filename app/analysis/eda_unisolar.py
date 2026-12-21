@@ -1,5 +1,5 @@
-"""Reproducible exploratory analysis for the UNISOLAR solar dataset.
-
+"""
+Reproducible exploratory analysis for the UNISOLAR solar dataset.
 This script intentionally analyses only the four UNISOLAR source files:
 generation, weather, irradiance, and site details. It does not read or use any
 synthetic demand or demo-solar data.
@@ -18,12 +18,10 @@ import numpy as np
 import pandas as pd
 from sklearn.feature_selection import mutual_info_regression
 
-
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "app" / "utils"))
 
 from data import load_canonical_csv
-
 
 SELECTED_FEATURES = [
     "Ghi",

@@ -9,12 +9,12 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-from demand import future_demand_features
-from features import add_time_features
-from models import load_bundle
-from live_simulation import estimate_present_battery, varied_prediction
-from planning import simulate_battery_and_fuel, shortage_periods, summarize_energy
-from weather_api import describe_weather_code, fetch_open_meteo_hourly, reverse_geocode
+from utils.demand import future_demand_features
+from utils.features import add_time_features
+from utils.models import load_bundle
+from utils.live_simulation import estimate_present_battery, varied_prediction
+from utils.planning import simulate_battery_and_fuel, shortage_periods, summarize_energy
+from utils.weather_api import describe_weather_code, fetch_open_meteo_hourly, reverse_geocode
 
 st.set_page_config(page_title="Solar & Fuel Readiness Planner", page_icon="☀️", layout="wide")
 st.markdown(
