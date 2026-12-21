@@ -159,30 +159,30 @@ Dynamic weather and irradiance fields are sorted within each site and linearly i
 
 The resulting canonical file is [data/processed/unisolar.csv](../data/processed/unisolar.csv). It is the input to the solar model training workflow.
 
-### 4.6 Day Grouped Random Split (70% / 15% / 15%)
+### 4.6 Chronological Day Grouped Split (70% / 15% / 15%)
 
-The training workflow in [train_unisolar_weather_model.py](../workflows/train_unisolar_weather_model.py) partitions the dataset by whole calendar days into **70% Training**, **15% Validation**, and **15% Test** sets using a reproducible day grouped random split:
+The training workflow in [train_unisolar_weather_model.py](../workflows/train_unisolar_weather_model.py) partitions the dataset by whole calendar days into **70% Training**, **15% Validation**, and **15% Test** sets in chronological order:
 
-1. Valid solar generation records are sorted chronologically and grouped by calendar date.
-2. First, 15% of whole calendar days are held out as an untouched test set.
-3. Next, the remaining 85% of days are split into the training set (70% of all days) and validation set (15% of all days) using a fixed random seed for reproducibility.
+1. Valid solar generation records are grouped by calendar date and the unique dates are sorted chronologically.
+2. The earliest 70% of whole calendar days are assigned to training.
+3. The next 15% are assigned to validation, and the latest 15% form the untouched test set.
 
-#### Rationale for Day Grouped Splitting
+#### Rationale for Chronological Day Grouping
 
-1. **Full Annual Seasonal Coverage:** Because the processed UNISOLAR dataset covers a single calendar year (January to December 2021, spanning 359 unique days), holding out a contiguous block at the end of the year would exclude late autumn and early winter solar angles and seasonal weather conditions from model training. Sampling whole days across the entire year ensures that all 12 months are represented in the training, validation, and test partitions.
-2. **Alignment with Weather Driven Estimation:** The solar model predicts instantaneous generation from sun position geometry (time of day and day of year) and concurrent weather conditions rather than past generation lags, making full year seasonal coverage essential for generalization.
-3. **Prevention of Intra Day and Cross Site Leakage:** Grouping by calendar date guarantees that all sites sharing a timestamp and all consecutive 15 minute intervals within the same day remain together in a single partition. This prevents the model from interpolating neighboring intra day readings or leaking concurrent site observations across partitions.
+1. **Temporal Generalization:** A later validation and test period better reflects deployment, where predictions are made for future dates after training on historical observations.
+2. **Contiguous Evaluation Windows:** Consecutive held-out dates make the final seven-day actual-versus-predicted timeline complete instead of scattering test observations across the year.
+3. **Prevention of Intra Day and Cross Site Leakage:** Grouping by calendar date guarantees that all sites sharing a timestamp and all intervals within the same day remain together in a single partition.
 
 #### Partition Summary
 
 | Partition | Grouping Rule | Target Share | Unique Days | Months Covered | Records (Actual Share) | Date Span |
 |---|---|---:|---:|---:|---:|---|
-| Training | Randomly sampled whole days (seed 42) | 70% | 251 | 12 | 11,148 (69.87%) | 2021-01-01 to 2021-12-31 |
-| Validation | Randomly sampled whole days (seed 42) | 15% | 54 | 12 | 2,430 (15.23%) | 2021-01-08 to 2021-12-17 |
-| Test | Held out whole days (seed 42) | 15% | 54 | 12 | 2,377 (14.90%) | 2021-01-06 to 2021-12-28 |
+| Training | Earliest whole days | 70% | 251 | 9 | 10,525 (65.97%) | 2021-01-01 to 2021-09-13 |
+| Validation | Next whole days | 15% | 54 | 3 | 2,600 (16.30%) | 2021-09-14 to 2021-11-06 |
+| Test | Latest whole days | 15% | 54 | 2 | 2,830 (17.74%) | 2021-11-07 to 2021-12-31 |
 | **Total** | **All calendar days grouped across splits** | **100%** | **359** | **12** | **15,955 (100.00%)** | **2021-01-01 to 2021-12-31** |
 
-Hyperparameter selection uses only the training and validation partitions. Once the best configuration is selected, the model is refit on the combined training and validation data (85%, 305 days / 13,578 records) and evaluated once on the held out test partition.
+Hyperparameter selection uses only the training and validation partitions. Once the best configuration is selected, the model is refit on the combined training and validation data (85%, 305 days / 13,125 records) and evaluated once on the held out test partition.
 
 ## 5. Baseline and improved method
 
@@ -202,9 +202,9 @@ The training workflow evaluates 48 HGB parameter combinations on the chronologic
 
 ```text
 learning_rate = 0.03
-max_iter = 200
-max_leaf_nodes = 15
-min_samples_leaf = 20
+max_iter = 300
+max_leaf_nodes = 31
+min_samples_leaf = 40
 l2_regularization = 0.0
 ```
 
@@ -216,9 +216,9 @@ Because the baseline is a problem framing reference rather than a separately imp
 
 | Partition | Weather informed HGB | MAE | RMSE | R² |
 |---|---|---:|---:|---:|
-| Validation | HGB | 0.03228 | 0.04161 | 0.56261 |
-| Test | HGB | 0.02535 | 0.03461 | 0.72814 |
-| Final seven test days | HGB | 0.02138 | 0.02833 | 0.83464 |
+| Validation | HGB | 0.01719 | 0.02483 | 0.84681 |
+| Test | HGB | 0.01502 | 0.02256 | 0.88044 |
+| Final seven test days | HGB | 0.01307 | 0.01891 | 0.92614 |
 
 The HGB configuration was selected using validation MAE with RMSE as a tie breaker. The final test partition was not used for tuning. The error results show how accurately the weather informed model predicts normalized generation on unseen chronological observations; they do not prove that the model is universally accurate at a new location.
 
