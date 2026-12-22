@@ -230,7 +230,7 @@ def main() -> None:
         subprocess.run(
             [
                 sys.executable,
-                str(ROOT / "workflows" / "prepare_unisolar.py"),
+                str(ROOT / "app" / "workflows" / "prepare_unisolar.py"),
                 "--raw",
                 str(args.raw),
                 "--out",

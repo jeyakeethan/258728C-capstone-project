@@ -91,7 +91,7 @@ except Exception as exc:
 location_name = get_location_name(float(latitude), float(longitude))
 if not SOLAR_MODEL_PATH.exists() or not DEMAND_MODEL_PATH.exists():
     st.error("Forecasting models are not available. Train the solar and demand models first.")
-    st.code("python workflows/generate_synthetic_demand.py\npython workflows/train_demand_model.py\npython workflows/prepare_unisolar.py\npython workflows/train_unisolar_weather_model.py")
+    st.code("python app/workflows/generate_synthetic_demand.py\npython app/workflows/train_demand_model.py\npython app/workflows/prepare_unisolar.py\npython app/workflows/train_unisolar_weather_model.py")
     st.stop()
 
 try:
@@ -100,7 +100,7 @@ try:
 except Exception as exc:
     st.error(f"Could not load forecasting models: {exc}")
     st.info("If the joblib files were created with another scikit-learn version, retrain both models in the current environment.")
-    st.code("python workflows/generate_synthetic_demand.py\npython workflows/train_demand_model.py\npython workflows/prepare_unisolar.py\npython workflows/train_unisolar_weather_model.py")
+    st.code("python app/workflows/generate_synthetic_demand.py\npython app/workflows/train_demand_model.py\npython app/workflows/prepare_unisolar.py\npython app/workflows/train_unisolar_weather_model.py")
     st.stop()
 
 @st.fragment(run_every=5.0)
@@ -370,7 +370,7 @@ def render_synchronized_dashboard():
             )
 
         if not end_fit_plot.exists():
-            st.info("End-of-dataset fit evidence is not available yet. Run python workflows/train_unisolar_weather_model.py to generate it.")
+            st.info("End-of-dataset fit evidence is not available yet. Run python app/workflows/train_unisolar_weather_model.py to generate it.")
 
 
 render_synchronized_dashboard()
