@@ -119,7 +119,7 @@ Kept in the processed CSV but **not** used as predictors: `dataset`, `site_id`, 
 
 ### Solar HGB hyperparameter tuning
 
-The UNISOLAR training script performs a small, reproducible HistGradientBoostingRegressor hyperparameter search using the chronological validation partition only. It searches `learning_rate`, `max_iter`, `max_leaf_nodes`, `min_samples_leaf`, and `l2_regularization`, then evaluates the selected configuration on the untouched chronological test partition. The selected parameters and tuning protocol are written into the solar model metadata JSON.
+The UNISOLAR training script keeps each calendar day intact and uses a reproducible 70%/20%/10% day split. The final seven calendar days are always included in test; earlier days are randomly assigned with seed 42. A small HistGradientBoostingRegressor hyperparameter search uses the validation partition only, and the selected configuration is evaluated on the untouched test partition. The selected parameters and split details are written into the solar model metadata JSON.
 
 ## Demand model
 

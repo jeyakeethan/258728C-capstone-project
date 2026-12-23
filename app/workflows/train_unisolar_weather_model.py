@@ -7,6 +7,7 @@ import sys
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
@@ -16,25 +17,52 @@ from app.utils.features import add_time_features, weather_only_feature_columns
 from app.utils.models import evaluate, make_model, metrics_from_predictions, save_bundle
 
 
-def day_grouped_split(frame: pd.DataFrame, train_ratio=0.70, val_ratio=0.15):
-    """Split chronologically by calendar date, keeping each day's records together."""
+def day_grouped_split(
+    frame: pd.DataFrame,
+    train_ratio=0.70,
+    val_ratio=0.20,
+    random_state=42,
+    final_test_days=7,
+):
+    """Randomly split whole days while keeping the final seven days in test."""
     groups = pd.to_datetime(frame["timestamp"]).dt.normalize()
     unique_days = pd.Index(groups.unique()).sort_values()
-    if len(unique_days) < 10:
+    if len(unique_days) <= final_test_days:
         raise ValueError("Not enough unique days for day-grouped train/validation/test splitting.")
 
     test_ratio = 1.0 - train_ratio - val_ratio
     if train_ratio <= 0 or val_ratio <= 0 or test_ratio <= 0:
         raise ValueError("train_ratio, val_ratio, and implied test_ratio must all be positive.")
 
-    train_end = int(len(unique_days) * train_ratio)
-    val_end = int(len(unique_days) * (train_ratio + val_ratio))
-    if train_end == 0 or val_end <= train_end or val_end >= len(unique_days):
+    fixed_test_days = unique_days[
+        unique_days >= unique_days[-1] - pd.Timedelta(days=final_test_days - 1)
+    ]
+    random_days = unique_days.difference(fixed_test_days)
+    test_count = int(np.ceil(len(unique_days) * test_ratio))
+    additional_test_count = test_count - len(fixed_test_days)
+    if additional_test_count < 0 or additional_test_count >= len(random_days):
         raise ValueError("Not enough unique days for the requested train/validation/test ratios.")
 
-    train = frame.loc[groups.isin(unique_days[:train_end])].copy()
-    val = frame.loc[groups.isin(unique_days[train_end:val_end])].copy()
-    test = frame.loc[groups.isin(unique_days[val_end:])].copy()
+    if additional_test_count:
+        train_val_days, additional_test_days = train_test_split(
+            random_days,
+            test_size=additional_test_count,
+            random_state=random_state,
+            shuffle=True,
+        )
+    else:
+        train_val_days, additional_test_days = random_days, pd.Index([])
+    train_days, val_days = train_test_split(
+        train_val_days,
+        test_size=val_ratio / (train_ratio + val_ratio),
+        random_state=random_state,
+        shuffle=True,
+    )
+    test_days = fixed_test_days.union(additional_test_days)
+
+    train = frame.loc[groups.isin(train_days)].copy()
+    val = frame.loc[groups.isin(val_days)].copy()
+    test = frame.loc[groups.isin(test_days)].copy()
 
     sort_cols = ["timestamp", "site_id"] if "site_id" in frame.columns else ["timestamp"]
     train = train.sort_values(sort_cols).reset_index(drop=True)
@@ -95,7 +123,13 @@ features = weather_only_feature_columns(frame)
 if not features:
     raise ValueError("No weather/time features were found in the UNISOLAR processed data.")
 
-train, val, test = day_grouped_split(frame, train_ratio=0.70, val_ratio=0.15)
+split_random_state = 42
+train, val, test = day_grouped_split(
+    frame,
+    train_ratio=0.70,
+    val_ratio=0.20,
+    random_state=split_random_state,
+)
 train_val = pd.concat([train, val], ignore_index=True)
 split_summary = {
     "total": partition_summary(frame, len(frame)),
@@ -191,7 +225,7 @@ metadata = {
     "validation": hgb_result.__dict__,
     "hgb_tuning": {
         "selection_metric": "lowest validation MAE, RMSE tie-breaker",
-        "search_type": "small explicit grid on day-grouped validation partition",
+        "search_type": "small explicit grid on random day-grouped validation partition",
         "candidate_count": len(hgb_trials),
         "best_params": best_hgb_params,
         "test_partition_used_for_tuning": False,
@@ -199,15 +233,18 @@ metadata = {
     "test": test_result.__dict__,
     "test_by_site": site_results,
     "end_of_dataset_fit": {
-        "period": "final 7 calendar days of the chronological test partition",
+        "period": "fixed final 7 calendar days of the test partition",
         "metrics": end_fit_metrics.__dict__,
         "plot": str(end_fit_plot),
         "evidence_csv": str(end_fit_csv),
     },
     "split": (
-        "chronological day-grouped split (70% train / 15% validation / 15% test) "
-        "using calendar date; all sites and intervals on a day stay in the same partition"
+        "day-grouped split (70% train / 20% validation / 10% test); final seven "
+        "calendar days fixed in test and earlier days randomly assigned; all sites "
+        "and intervals on a day stay in the same partition"
     ),
+    "split_random_state": split_random_state,
+    "fixed_final_test_days": 7,
     "split_summary": split_summary,
     "deployment_assumption": (
         "Future GHI, cloud cover, temperature and humidity are supplied by an external weather API. "
